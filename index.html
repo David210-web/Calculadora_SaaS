@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-CALC v.9.0</title>
+    <style>
+        /* --- ESTÉTICA CYBERPUNK --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        body {
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #0ff;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        /* --- PANTALLA CALCULADORA --- */
+        .cyber-card {
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid #0ff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            padding: 20px;
+            position: relative;
+            clip-path: polygon(
+                0 0, 100% 0, 
+                100% 90%, 90% 100%, 
+                0 100%
+            );
+        }
+
+        h2 {
+            margin: 0 0 15px 0;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: #f0f;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px #0ff;
+        }
+
+        #display {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            color: #0ff;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 15px;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            background: #111;
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 15px #0ff;
+        }
+
+        .op { border-color: #f0f; color: #f0f; }
+        .op:hover { background: #f0f; color: #fff; box-shadow: 0 0 15px #f0f; }
+
+        .equal {
+            grid-column: span 2;
+            background: linear-gradient(45deg, #f0f, #800080);
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+
+        /* --- PANTALLA DE PAGO (OCULTA INICIALMENTE) --- */
+        #paywall {
+            display: none;
+            text-align: center;
+            animation: glitch-anim 0.3s infinite alternate-reverse;
+        }
+
+        .price-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .price-item {
+            border: 1px solid #333;
+            margin: 10px 0;
+            padding: 15px;
+            background: rgba(255, 0, 255, 0.05);
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-item:hover {
+            border-color: #0ff;
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .price {
+            font-size: 1.5rem;
+            color: #f0f;
+            font-weight: bold;
+            display: block;
+        }
+
+        .feature { display: block; font-size: 0.9rem; color: #ccc; }
+
+        .alert-box {
+            background: #f00;
+            color: white;
+            padding: 5px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: blink 1s infinite;
+        }
+
+        /* Animaciones */
+        @keyframes blink { 50% { opacity: 0.5; } }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="calc-view" class="cyber-card">
+            <h2>Neo-Calc v.9</h2>
+            <input type="text" id="display" readonly value="0">
+            <div class="grid">
+                <button onclick="clearDisplay()" class="op">CLR</button>
+                <button onclick="append('/')" class="op">÷</button>
+                <button onclick="append('*')" class="op">×</button>
+                <button onclick="deleteLast()" class="op">←</button>
+                
+                <button onclick="append('7')">7</button>
+                <button onclick="append('8')">8</button>
+                <button onclick="append('9')">9</button>
+                <button onclick="append('-')" class="op">-</button>
+                
+                <button onclick="append('4')">4</button>
+                <button onclick="append('5')">5</button>
+                <button onclick="append('6')">6</button>
+                <button onclick="append('+')" class="op">+</button>
+                
+                <button onclick="append('1')">1</button>
+                <button onclick="append('2')">2</button>
+                <button onclick="append('3')">3</button>
+                <button onclick="triggerPaywall()" class="equal">=</button>
+                
+                <button onclick="append('0')" style="grid-column: span 2;">0</button>
+                <button onclick="append('.')">.</button>
+            </div>
+        </div>
+
+        <div id="paywall" class="cyber-card">
+            <div class="alert-box">⚠ SYSTEM ERROR: DATOS ENCRIPTADOS</div>
+            <h2>Acceso Restringido</h2>
+            <p>El resultado de tu operación es <strong>Premium</strong>.</p>
+            <p>Selecciona un plan para desencriptar:</p>
+
+            <ul class="price-list">
+                <li class="price-item" onclick="fakePay(0.99)">
+                    <span class="price">$0.99 USD</span>
+                    <span class="feature">Ver solo el primer dígito</span>
+                </li>
+                <li class="price-item" onclick="fakePay(4.99)">
+                    <span class="price">$4.99 USD</span>
+                    <span class="feature">Ver el número entero (sin decimales)</span>
+                </li>
+                <li class="price-item" onclick="fakePay(19.99)">
+                    <span class="price">$19.99 USD</span>
+                    <span class="feature">Resultado Completo + Skin Dorada</span>
+                </li>
+            </ul>
+            <button onclick="resetCalc()" style="margin-top:20px; width:100%; border-color:#666; color:#666;">Cancelar (Perder datos)</button>
+        </div>
+
+        <div id="result-view" class="cyber-card hidden" style="text-align: center;">
+            <h2 style="color: #0f0;">PAGO ACEPTADO</h2>
+            <p>Tu resultado es:</p>
+            <h1 id="final-result" style="font-size: 4rem; color: #0f0; text-shadow: 0 0 20px #0f0;">0</h1>
+            <button onclick="resetCalc()" style="width:100%">Nueva Operación</button>
+        </div>
+    </div>
+
+    <script>
+        let expression = "";
+        
+        // Función para añadir números/operadores
+        function append(val) {
+            // Evitar múltiples operadores seguidos
+            if (['+','-','*','/','.'].includes(val) && ['+','-','*','/','.'].includes(expression.slice(-1))) {
+                return; 
+            }
+            // Limpiar el 0 inicial
+            if (expression === "" && !isNaN(val)) {
+                expression = val;
+            } else {
+                expression += val;
+            }
+            document.getElementById('display').value = expression;
+        }
+
+        function clearDisplay() {
+            expression = "";
+            document.getElementById('display').value = "0";
+        }
+
+        function deleteLast() {
+            expression = expression.slice(0, -1);
+            document.getElementById('display').value = expression || "0";
+        }
+
+        // LA TRAMPA: Al dar clic en igual
+        function triggerPaywall() {
+            if(expression === "") return;
+
+            // Calculamos el resultado en secreto
+            try {
+                // Usamos eval con cuidado (solo para prototipo)
+                let secretResult = eval(expression);
+                document.getElementById('final-result').innerText = secretResult;
+                
+                // Ocultar calculadora, mostrar Paywall
+                document.getElementById('calc-view').style.display = 'none';
+                document.getElementById('paywall').style.display = 'block';
+            } catch (e) {
+                document.getElementById('display').value = "ERROR";
+                expression = "";
+            }
+        }
+
+        // Simulación de pago
+        function fakePay(amount) {
+            const confirmed = confirm(`¿Confirmar cargo de $${amount} a tu tarjeta corporativa?`);
+            if(confirmed) {
+                document.getElementById('paywall').style.display = 'none';
+                document.getElementById('result-view').classList.remove('hidden');
+            }
+        }
+
+        function resetCalc() {
+            clearDisplay();
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('paywall').style.display = 'none';
+            document.getElementById('calc-view').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
